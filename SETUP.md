@@ -22,6 +22,7 @@ Crie um arquivo `.env` na raiz do projeto:
 
 ```env
 OPENAI_API_KEY=sk-sua-chave-openai-aqui
+
 # Cal.com - URL do evento (Self-hosted Imperium)
 NEXT_PUBLIC_CAL_COM_URL=https://agenda.imperiumia.com.br/diagnostico-ia/callanalise
 
@@ -30,6 +31,12 @@ CAL_COM_BASE_URL=https://agenda.imperiumia.com.br
 CAL_COM_API_KEY=cal_xxx
 CAL_COM_EVENT_ID=123456
 CAL_COM_USERNAME=imperium
+
+# Resend - Email (Para receber diagnósticos)
+RESEND_API_KEY=re_xxx
+RESEND_FROM_EMAIL=noreply@imperiumia.com.br
+RESEND_FROM_NAME=Imperium Diagnostic Engine
+DIAGNOSTIC_RECIPIENT_EMAIL=contato@imperiumia.com.br
 ```
 
 ### Como obter a chave da OpenAI:
@@ -53,6 +60,19 @@ CAL_COM_USERNAME=imperium
 3. Copie a chave e cole como `CAL_COM_API_KEY`
 4. Obtenha o Event Type ID do evento desejado
 5. Configure `CAL_COM_EVENT_ID` com o ID do evento
+
+### Configurar Resend (Email):
+
+1. Crie uma conta em https://resend.com
+2. Acesse https://resend.com/api-keys e crie uma nova API Key
+3. Configure seu domínio de envio (ou use o domínio de teste do Resend)
+4. Adicione no `.env`:
+   - `RESEND_API_KEY`: Sua chave da API (começa com `re_`)
+   - `RESEND_FROM_EMAIL`: Email remetente (deve estar verificado no Resend)
+   - `RESEND_FROM_NAME`: Nome que aparecerá como remetente
+   - `DIAGNOSTIC_RECIPIENT_EMAIL`: Email onde você quer receber os diagnósticos
+
+**Nota**: O sistema envia automaticamente um email formatado sempre que um diagnóstico é gerado.
 
 ## 4. Executar o Projeto
 

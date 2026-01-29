@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ImperiumTheme } from "@/components/imperium-theme";
+import { ClerkProvider } from "@clerk/nextjs";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -20,12 +21,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Only wrap with ClerkProvider if we have valid Clerk keys
+  const hasValidClerkKey = 
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && 
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== "pk_test_demo" &&
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.includes("your_");
+
   return (
-    <html lang="pt-BR" className="dark">
-      <body className={inter.className}>
-        <ImperiumTheme />
-        {children}
-      </body>
-    </html>
+    <ClerkProvider publishableKey={hasValidClerkKey ? process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY : undefined}>
+      <html lang="pt-BR" className="dark">
+        <body className={inter.className}>
+          <ImperiumTheme />
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

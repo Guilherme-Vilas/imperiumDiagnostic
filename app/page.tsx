@@ -26,6 +26,21 @@ export default function Home() {
     setError(null)
 
     try {
+      // NOVO: Salvar lead primeiro
+      const leadResponse = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      })
+
+      const leadData = await leadResponse.json()
+      if (!leadResponse.ok) throw new Error(leadData.error)
+
+      const leadId = leadData.leadId
+
+      // Depois fazer análise
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: {
@@ -40,8 +55,40 @@ export default function Home() {
       }
 
       const result = await response.json()
+      
+      // Salvar diagnóstico
+      const diagnosticResponse = await fetch("/api/diagnostics", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ leadId, analysis: result }),
+      })
+
+      const diagnosticData = await diagnosticResponse.json()
+      if (!diagnosticResponse.ok) throw new Error(diagnosticData.error)
+
+      const diagnosticId = diagnosticData.diagnosticId
+
       setFormData(data)
       setAnalysis(result)
+
+      try {
+        await fetch("/api/send-diagnostic", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            formData: data,
+            analysis: result,
+            leadId,
+            diagnosticId,
+          }),
+        })
+      } catch (emailError) {
+        console.error("Erro ao enviar email (não crítico):", emailError)
+      }
     } catch (err) {
       setError(
         err instanceof Error

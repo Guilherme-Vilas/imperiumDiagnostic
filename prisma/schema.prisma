@@ -1,0 +1,87 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  clerkId       String   @unique
+  email         String   @unique
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  auditLogs AuditLog[]
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  action      String   // "create" | "read" | "update" | "delete"
+  resource    String
+  resourceId  String
+  changes     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([resourceId])
+}
+
+model Interaction {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        String
+  description String?  @db.Text
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model Lead {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Basic Info
+  name              String
+  email             String   @unique
+  company           String?
+  role              String?
+  whatsapp          String?
+
+  // Diagnostic Input (Mapeamento de Dores)
+  industry          String?
+  teamSize          String?
+  mainChallenge     String   @db.Text
+  currentProcess    String?  @db.Text
+
+  // Business Metrics
+  revenueRange      String?
+  monthlyLeads      Int?
+  responseTime      String?
+  bottlenecks       String?  @db.Text
+  manualHoursPerDay Float?
+  automationLevel   String?
+  averageTicket     String?
+  canDoubleWithoutHiring Boolean?
+  absenceImpact     String?  @db.Text
+
+  // AI Diagnosis Output
+  aiDiagnosis       Json?
+  pdfReportUrl      String?
+
+  // Admin Management
+  status            String   @default("new")
+  isPaid            Boolean  @default(false)
+  createdByUserId   String   @default("system")
+
+  // Relations
+  interactions      Interaction[]
+}

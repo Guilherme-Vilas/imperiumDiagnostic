@@ -15,6 +15,8 @@ export const diagnosticSchema = z.object({
     required_error: "Selecione o tempo médio de resposta",
   }),
   bottlenecks: z.array(z.string()).min(1, "Selecione pelo menos um gargalo"),
+  mainChallenge: z.string().min(10, "Descreva o principal desafio"),
+  currentProcess: z.string().optional(),
   
   manualHoursPerDay: z.number().min(0).max(8),
   automationLevel: z.enum(["zero", "planilhas", "sistemas", "ia"], {
